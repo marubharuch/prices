@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapido Electric — Price Catalogue</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1d27;
+    --border: #252835;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1530 50%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .logo-text h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+  }
+  .logo-text p {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* SEARCH & FILTER BAR */
+  .controls {
+    padding: 20px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 11px 14px 11px 42px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--muted); }
+
+  .filter-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+
+  .result-count {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding: 8px 0;
+  }
+  .result-count span { color: var(--accent); font-weight: 600; }
+
+  /* TABLE */
+  .table-wrap {
+    padding: 24px 32px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+  }
+  thead th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--accent); }
+  thead th .sort-icon { margin-left: 4px; opacity: 0.4; }
+  thead th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+
+  tbody tr {
+    background: var(--card);
+    border-radius: 8px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  tbody tr:hover { background: #22253a; transform: translateX(2px); }
+  tbody tr.hidden { display: none; }
+
+  tbody td {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+  tbody td:first-child { border-radius: 8px 0 0 8px; }
+  tbody td:last-child { border-radius: 0 8px 8px 0; }
+
+  .code-badge {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(245,158,11,0.12);
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(245,158,11,0.2);
+    letter-spacing: 0.5px;
+  }
+  .cat-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .price-cell {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .price-cell.na { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .price2-cell {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+  .pkg-cell {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .item-name {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    max-width: 320px;
+  }
+  .highlight { background: rgba(245,158,11,0.25); border-radius: 2px; padding: 0 1px; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+
+  /* CATEGORY COLORS */
+  .cat-0 { background: rgba(245,158,11,0.1); color: #f59e0b; }
+  .cat-1 { background: rgba(59,130,246,0.1); color: #60a5fa; }
+  .cat-2 { background: rgba(16,185,129,0.1); color: #34d399; }
+  .cat-3 { background: rgba(239,68,68,0.1); color: #f87171; }
+  .cat-4 { background: rgba(139,92,246,0.1); color: #a78bfa; }
+  .cat-5 { background: rgba(236,72,153,0.1); color: #f472b6; }
+  .cat-6 { background: rgba(20,184,166,0.1); color: #2dd4bf; }
+
+  @media (max-width: 768px) {
+    .header { padding: 16px; }
+    .controls { padding: 12px 16px; }
+    .table-wrap { padding: 12px 8px; }
+    tbody td { padding: 10px 10px; font-size: 12px; }
+    .item-name { max-width: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <h1>RAPIDO ELECTRIC</h1>
+      <p>Accessories Catalogue</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="stat-num" id="totalCount">160</div>
+      <div class="stat-label">Products</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">7</div>
+      <div class="stat-label">Categories</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by name, code, category...">
+  </div>
+  <div class="filter-pills" id="filterPills">
+    <div class="pill active" data-cat="all">All</div>
+  </div>
+  <div class="result-count">Showing <span id="shownCount">160</span> items</div>
+</div>
+
+<div class="table-wrap">
+  <table id="priceTable">
+    <thead>
+      <tr>
+        <th onclick="sortTable('code')">Code <span class="sort-icon">↕</span></th>
+        <th onclick="sortTable('name')">Item Name <span class="sort-icon">↕</span></th>
+        <th onclick="sortTable('category')">Category <span class="sort-icon">↕</span></th>
+        <th onclick="sortTable('price')">MRP (White/Main) <span class="sort-icon">↕</span></th>
+        <th onclick="sortTable('price2')">MRP (Black/Alt) <span class="sort-icon">↕</span></th>
+        <th onclick="sortTable('pkg')">PKG <span class="sort-icon">↕</span></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="empty" id="emptyState" style="display:none">
+    <div class="empty-icon">🔍</div>
+    <h3>Koi item nahi mila</h3>
+    <p>Alag search term try karo</p>
+  </div>
+</div>
+
+<script>
+const RAW_DATA = [{"category":"Lamp Holders","code":"101","name":"SLIK ANGLE HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":47,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":""},{"category":"Lamp Holders","code":"102","name":"SLIK BATTEN HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":47,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"104","name":"SLIK ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":51,"price2_label":"MRP \u20b9 BLACK","price2":57,"pkg":"20"},{"category":"Lamp Holders","code":"105","name":"SLIK BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":51,"price2_label":"MRP \u20b9 BLACK","price2":57,"pkg":"20"},{"category":"Lamp Holders","code":"144","name":"ZENA ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":57,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":""},{"category":"Lamp Holders","code":"165","name":"ZENA BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":57,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"201","name":"STYLISH 4x4 MOD BATTEN HOLDER","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"202","name":"STYLISH 4x4 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":103,"price2_label":"MRP \u20b9 BLACK","price2":118,"pkg":"20"},{"category":"Lamp Holders","code":"205","name":"STYLISH 4x4 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":103,"price2_label":"MRP \u20b9 BLACK","price2":118,"pkg":"20"},{"category":"Lamp Holders","code":"206","name":"STYLISH 4x4 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":103,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"255","name":"SCODA FANCY ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":83,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"256","name":"SCODA FANCY BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":83,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"264","name":"ZEYA FANCY ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":78,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"265","name":"ZEYA FANCY ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":78,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"364","name":"ZIPA 4x4 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":107,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"365","name":"ZIPA 4x4 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":107,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"444","name":"ZOYO 5x5 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":118,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"464","name":"ZOYO 5x5 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":118,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"465","name":"ZOYO 5x5 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":118,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"501","name":"SMART 4x4 MOD ANGLE HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":77,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"502","name":"SMART 4x4 MOD BATTEN HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":83,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"503","name":"SMART 4x4 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":83,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"504","name":"SMART 4x4 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":83,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"601","name":"SUMO 5x5 MOD ANGLE HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":109,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"602","name":"SUMO 5x5 MOD ANGLE HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":109,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"603","name":"SUMO 5x5 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":112,"price2_label":"MRP \u20b9 BLACK","price2":129,"pkg":"20"},{"category":"Lamp Holders","code":"604","name":"SUMO 5x5 MOD BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":112,"price2_label":"MRP \u20b9 BLACK","price2":129,"pkg":"20"},{"category":"Lamp Holders","code":"609","name":"SUMO 5x5 MOD BATTEN HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":112,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Lamp Holders","code":"610","name":"SUMO 6.5x6.5 ROUND BATTEN HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":114,"price2_label":"MRP \u20b9 BLACK","price2":132,"pkg":"10"},{"category":"Accessories - Misc","code":"208","name":"4 MODULAR LED PLATE (Photo)","price_label":"MRP \u20b9 WHITE","price":270,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"210","name":"5*8 MODULAR LED PLATE (Photo)","price_label":"MRP \u20b9 WHITE","price":325,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"233","name":"4 MODULAR LED FOOT LIGHT (FANCY)","price_label":"MRP \u20b9 WHITE","price":202,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"234","name":"4 MODULAR LED FOOT LIGHT (PREMIUM)","price_label":"MRP \u20b9 WHITE","price":448,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"235","name":"4 MODULAR LED FOOT LIGHT (MOON)","price_label":"MRP \u20b9 WHITE","price":260,"price2_label":"MRP \u20b9 BLACK","price2":295,"pkg":"5"},{"category":"Accessories - Misc","code":"236","name":"2 PIN NIGHT LAMP","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 BLACK","price2":110,"pkg":"5"},{"category":"Accessories - Misc","code":"237","name":"2 PIN NIGHT LAMP PHOTO","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 BLACK","price2":121,"pkg":"10"},{"category":"Accessories - Misc","code":"505","name":"1/2 POLE MCB BOX","price_label":"MRP \u20b9 WHITE","price":76,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Accessories - Misc","code":"506","name":"3/4 POLE MCB BOX","price_label":"MRP \u20b9 WHITE","price":115,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Accessories - Misc","code":"507","name":"S.S.C. JUNCTION BOX","price_label":"MRP \u20b9 WHITE","price":60,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Accessories - Misc","code":"508","name":"PATTI BRACKET (CHOTU)","price_label":"MRP \u20b9 WHITE","price":14,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"36"},{"category":"Accessories - Misc","code":"510","name":"S.S. COMBINED","price_label":"MRP \u20b9 WHITE","price":246,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"511","name":"S.S.C WITH BOX","price_label":"MRP \u20b9 WHITE","price":317,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"514","name":"S.S. COMBINED (PORCELAIN)","price_label":"MRP \u20b9 WHITE","price":286,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"515","name":"S.S. COMBINE WITH BOX (PORCELAIN)","price_label":"MRP \u20b9 WHITE","price":336,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Accessories - Misc","code":"613","name":"10A, 3 PIN TOP WITH (GOLD)","price_label":"MRP \u20b9 WHITE","price":69,"price2_label":"MRP \u20b9 BLACK","price2":79,"pkg":"25"},{"category":"Accessories - Misc","code":"613","name":"6A, 3 PIN PLUG TOP WITH (SILVER)","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":114,"pkg":"20"},{"category":"Accessories - Misc","code":"614","name":"25A, 3 PIN PLUG TOP WITH (GOLD)","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":114,"pkg":"25"},{"category":"Accessories - Misc","code":"614","name":"16A, 3 PIN PLUG TOP (SILVER)","price_label":"MRP \u20b9 WHITE","price":81,"price2_label":"MRP \u20b9 BLACK","price2":93,"pkg":"25"},{"category":"Accessories - Misc","code":"615","name":"MINI 3 PIN TRAVEL UNIVERSAL ADAPTOR","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 BLACK","price2":"","pkg":""},{"category":"Accessories - Misc","code":"616","name":"3 PIN UNIVERSAL MULTI TRAVEL (BIG)","price_label":"MRP \u20b9 WHITE","price":55,"price2_label":"MRP \u20b9 BLACK","price2":63,"pkg":"30"},{"category":"Door Bells & Spike Guards","code":"981","name":"LEBA DING DONG BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":402,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"982","name":"LIMI DING DONG BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":415,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"983","name":"LIZO DING DONG BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":402,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"984","name":"LIBRA DING DONG BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":415,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"991","name":"VEGA PARROT BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":295,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"992","name":"VENTO PARROT BELL (RINGER)","price_label":"MRP \u20b9 WHITE","price":295,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Door Bells & Spike Guards","code":"951","name":"VIOLET 4+1 WAY - 1.5 MTR (POWERLINK Spike Guard)","price_label":"MRP \u20b9 WHITE","price":880,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Door Bells & Spike Guards","code":"952","name":"VIOLET 4+1 WAY - 4 MTR (POWERLINK Spike Guard)","price_label":"MRP \u20b9 WHITE","price":1070,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Door Bells & Spike Guards","code":"962","name":"APPLE FLEX BOX (2X4) (APPLE)","price_label":"MRP \u20b9 WHITE","price":693,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"5"},{"category":"Door Bells & Spike Guards","code":"1111","name":"HEAVY METAL FAN BOX (4\") (VX)","price_label":"MRP \u20b9 WHITE","price":300,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Door Bells & Spike Guards","code":"1112","name":"HEAVY METAL FAN BOX (3\") (VX)","price_label":"MRP \u20b9 WHITE","price":254,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"701","name":"1 WAY JUNCTION BOX (19MM)","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"30"},{"category":"Junction & Pipe Fittings","code":"702","name":"2 WAY JUNCTION BOX (19MM)","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"30"},{"category":"Junction & Pipe Fittings","code":"703","name":"3 WAY JUNCTION BOX (19MM)","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"30"},{"category":"Junction & Pipe Fittings","code":"704","name":"4 WAY JUNCTION BOX (19MM)","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"30"},{"category":"Junction & Pipe Fittings","code":"705","name":"1 WAY JUNCTION BOX (19MM)","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"30"},{"category":"Junction & Pipe Fittings","code":"706","name":"ELBOW (19MM)","price_label":"MRP \u20b9 WHITE","price":4.6,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"200"},{"category":"Junction & Pipe Fittings","code":"707","name":"TEE (19MM)","price_label":"MRP \u20b9 WHITE","price":8.2,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"100"},{"category":"Junction & Pipe Fittings","code":"708","name":"SADDLE (19MM)","price_label":"MRP \u20b9 WHITE","price":8.3,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"144"},{"category":"Junction & Pipe Fittings","code":"801","name":"SQUARE TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":15,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"802","name":"1 WAY TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":15,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"803","name":"2 WAY TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":15,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"804","name":"3 WAY TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":15,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"805","name":"4 WAY TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":15,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"806","name":"1 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":15,"price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"807","name":"SQUARE TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"808","name":"1 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"809","name":"2 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"810","name":"3 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":"","pkg":"20"},{"category":"Junction & Pipe Fittings","code":"811","name":"4 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":21,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"812","name":"1 WAY TRUNKING FITTING (32MM, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":21,"pkg":"20"},{"category":"Junction & Pipe Fittings","code":"813","name":"INTERNAL ANGLE TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":6.8,"price2_label":"MRP \u20b9 IVORY","price2":6.8,"pkg":"100"},{"category":"Junction & Pipe Fittings","code":"814","name":"EXTERNAL ANGLE TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":6.8,"price2_label":"MRP \u20b9 IVORY","price2":6.8,"pkg":"100"},{"category":"Junction & Pipe Fittings","code":"815","name":"ELBOW TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":6.8,"price2_label":"MRP \u20b9 IVORY","price2":6.8,"pkg":"100"},{"category":"Junction & Pipe Fittings","code":"816","name":"TEE TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":9,"price2_label":"MRP \u20b9 IVORY","price2":9,"pkg":"50"},{"category":"Junction & Pipe Fittings","code":"817","name":"COUPLER TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":4.15,"price2_label":"MRP \u20b9 IVORY","price2":4.15,"pkg":"100"},{"category":"Junction & Pipe Fittings","code":"818","name":"4 WAY CAP TRUNKING FITTING (32MM)","price_label":"MRP \u20b9 WHITE","price":16.2,"price2_label":"MRP \u20b9 IVORY","price2":16.2,"pkg":"100"},{"category":"Junction & Pipe Fittings","code":"819","name":"DUAL JUNCTION (3X6, BRASS MOULDED)","price_label":"MRP \u20b9 WHITE","price":"","price2_label":"MRP \u20b9 IVORY","price2":46,"pkg":"20"},{"category":"Cable Clips & Nylon Ties","code":"1201","name":"4MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":49,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1202","name":"5MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":59,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1203","name":"6MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":64,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1204","name":"7MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":73,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1205","name":"8MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":86,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1206","name":"9MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":115,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1207","name":"10MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":121,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1208","name":"12MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":162,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1209","name":"14MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":225,"price2_label":"PCS IN PACKET","price2":100,"pkg":"5"},{"category":"Cable Clips & Nylon Ties","code":"1210","name":"16MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":242,"price2_label":"PCS IN PACKET","price2":100,"pkg":"5"},{"category":"Cable Clips & Nylon Ties","code":"1211","name":"18MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":259,"price2_label":"PCS IN PACKET","price2":100,"pkg":"5"},{"category":"Cable Clips & Nylon Ties","code":"1212","name":"20MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":275,"price2_label":"PCS IN PACKET","price2":100,"pkg":"5"},{"category":"Cable Clips & Nylon Ties","code":"1213","name":"25MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":374,"price2_label":"PCS IN PACKET","price2":50,"pkg":"5"},{"category":"Cable Clips & Nylon Ties","code":"1214","name":"32MM CABLE CLIPS","price_label":"MRP \u20b9 (OF PACKET)","price":550,"price2_label":"PCS IN PACKET","price2":50,"pkg":"4"},{"category":"Cable Clips & Nylon Ties","code":"1216","name":"BATTEN ROUND","price_label":"MRP \u20b9 (OF PACKET)","price":55,"price2_label":"PCS IN PACKET","price2":100,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1217","name":"BATTEN FLAT","price_label":"MRP \u20b9 (OF PACKET)","price":59,"price2_label":"PCS IN PACKET","price2":50,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1218","name":"BATTEN OVAL","price_label":"MRP \u20b9 (OF PACKET)","price":52,"price2_label":"PCS IN PACKET","price2":50,"pkg":"10"},{"category":"Cable Clips & Nylon Ties","code":"1401","name":"100*2.5 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":52,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1402","name":"150*2.5 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":72,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1403","name":"150*3.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":98,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1404","name":"200*2.5 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":88,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1405","name":"200*3.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":132,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1406","name":"200*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":188,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1407","name":"250*3.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":172,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1408","name":"250*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":228,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1409","name":"300*3.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":212,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1410","name":"300*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":278,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1411","name":"350*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":365,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1412","name":"400*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":403,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1413","name":"450*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":491,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1414","name":"500*4.8 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":600,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1415","name":"450*7.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":822,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1416","name":"530*7.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":1132,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Cable Clips & Nylon Ties","code":"1417","name":"600*7.6 MM NYLON CABLE TIES","price_label":"MRP \u20b9 (OF PACKET)","price":1342,"price2_label":"PCS IN PACKET","price2":100,"pkg":""},{"category":"Pendant & Ceiling Accessories","code":"106","name":"SLIK PENDANT HOLDER (Orange PBT Ring)","price_label":"MRP \u20b9 WHITE","price":42,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"107","name":"SLIK ADAPTOR","price_label":"MRP \u20b9 WHITE","price":58,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"30"},{"category":"Pendant & Ceiling Accessories","code":"108","name":"SLIK PENDANT HOLDER (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":47,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"171","name":"SMALL PENDANT HOLDER HALF (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":45,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"25"},{"category":"Pendant & Ceiling Accessories","code":"172","name":"SMALL MULTI PENDANT HOLDER BLACK (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":68,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"174","name":"SMALL MULTI PENDANT HOLDER WHITE (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":65,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"175","name":"SMALL 2 PIN PARALLEL PENDANT (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":68,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"176","name":"SMALL B.C. PARALLEL ADAPTOR (Alu, Ring)","price_label":"MRP \u20b9 WHITE","price":68,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"24"},{"category":"Pendant & Ceiling Accessories","code":"103","name":"SLIK CEILING ROSE (Two Parts)","price_label":"MRP \u20b9 WHITE","price":49,"price2_label":"MRP \u20b9 BLACK","price2":56,"pkg":"30"},{"category":"Pendant & Ceiling Accessories","code":"203","name":"ZEYA FANCY CEILING ROSE","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":113,"pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"204","name":"STYLISH MODULAR CEILING ROSE 6.5x6.5","price_label":"MRP \u20b9 WHITE","price":66,"price2_label":"MRP \u20b9 BLACK","price2":76,"pkg":"10"},{"category":"Pendant & Ceiling Accessories","code":"266","name":"STYLISH MODULAR 6.5x6.5 FAN PLATE","price_label":"MRP \u20b9 WHITE","price":53,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"10"},{"category":"Pendant & Ceiling Accessories","code":"607","name":"SUMO 5x5 CEILING ROSE (Two Parts)","price_label":"MRP \u20b9 WHITE","price":105,"price2_label":"MRP \u20b9 BLACK","price2":121,"pkg":"12"},{"category":"Pendant & Ceiling Accessories","code":"900","name":"LX 3.5x3.5 ROUND PLATE","price_label":"MRP \u20b9 WHITE","price":16,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"150"},{"category":"Pendant & Ceiling Accessories","code":"901","name":"LX 4x4 ROUND PLATE","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"100"},{"category":"Pendant & Ceiling Accessories","code":"902","name":"LX 5x5 ROUND PLATE","price_label":"MRP \u20b9 WHITE","price":25,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"50"},{"category":"Pendant & Ceiling Accessories","code":"903","name":"LX 6x6 ROUND PLATE","price_label":"MRP \u20b9 WHITE","price":35,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"50"},{"category":"Pendant & Ceiling Accessories","code":"904","name":"LX 6x6 FAN PLATE","price_label":"MRP \u20b9 WHITE","price":35,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"50"},{"category":"Pendant & Ceiling Accessories","code":"905","name":"LX 6x6 FAN PLATE","price_label":"MRP \u20b9 WHITE","price":35,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"50"},{"category":"Pendant & Ceiling Accessories","code":"908","name":"LX 4.5x4.5 ROUND PLATE","price_label":"MRP \u20b9 WHITE","price":19,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"60"},{"category":"Pendant & Ceiling Accessories","code":"909","name":"LX 6.5x6.5 FAN PLATE","price_label":"MRP \u20b9 WHITE","price":53,"price2_label":"MRP \u20b9 BLACK","price2":"","pkg":"25"},{"category":"Pendant & Ceiling Accessories","code":"608","name":"5x5 MODULAR SQUARE PLATE","price_label":"MRP \u20b9 WHITE","price":69,"price2_label":"MRP \u20b9 BLACK","price2":79,"pkg":"25"},{"category":"Pendant & Ceiling Accessories","code":"612","name":"5x8 MODULAR PLATE WITH 1 WAY","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":114,"pkg":"20"},{"category":"Pendant & Ceiling Accessories","code":"617","name":"3x8 MODULAR PLATE","price_label":"MRP \u20b9 WHITE","price":99,"price2_label":"MRP \u20b9 BLACK","price2":114,"pkg":"25"},{"category":"Pendant & Ceiling Accessories","code":"618","name":"4.5x7.5 MODULAR PLATE","price_label":"MRP \u20b9 WHITE","price":81,"price2_label":"MRP \u20b9 BLACK","price2":93,"pkg":"25"},{"category":"Pendant & Ceiling Accessories","code":"619","name":"4.5x4.5 MODULAR SQUARE PLATE","price_label":"MRP \u20b9 WHITE","price":55,"price2_label":"MRP \u20b9 BLACK","price2":63,"pkg":"30"},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 1M","price_label":"MRP White","price":83,"price2_label":"MRP Black","price2":89,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 2M","price_label":"MRP White","price":97,"price2_label":"MRP Black","price2":102,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 3M","price_label":"MRP White","price":124,"price2_label":"MRP Black","price2":133,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 4M","price_label":"MRP White","price":144,"price2_label":"MRP Black","price2":153,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 6M","price_label":"MRP White","price":180,"price2_label":"MRP Black","price2":191,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 8M (HZ)","price_label":"MRP White","price":214,"price2_label":"MRP Black","price2":228,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 8M (SQ)","price_label":"MRP White","price":214,"price2_label":"MRP Black","price2":228,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 10M","price_label":"MRP White","price":251,"price2_label":"MRP Black","price2":266,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 12M","price_label":"MRP White","price":260,"price2_label":"MRP Black","price2":274,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 16M","price_label":"MRP White","price":345,"price2_label":"MRP Black","price2":366,"pkg":""},{"category":"Surface Boxes","code":"411","name":"SUMO NEXT SURFACE BOX 18M","price_label":"MRP White","price":357,"price2_label":"MRP Black","price2":379,"pkg":""}];
+
+// Filter out header-row junk
+const DATA = RAW_DATA.filter(d => d.code !== 'CODE' && isNaN(d.code) === false || /^\d+$/.test(d.code));
+
+const CATEGORIES = [...new Set(DATA.map(d => d.category))];
+const CAT_INDEX = {};
+CATEGORIES.forEach((c, i) => CAT_INDEX[c] = i);
+
+let currentCat = 'all';
+let currentSearch = '';
+let sortKey = '';
+let sortDir = 1;
+
+// Build filter pills
+const pillsEl = document.getElementById('filterPills');
+CATEGORIES.forEach(cat => {
+  const pill = document.createElement('div');
+  pill.className = 'pill';
+  pill.dataset.cat = cat;
+  pill.textContent = cat;
+  pill.onclick = () => setCategory(cat);
+  pillsEl.appendChild(pill);
+});
+
+function setCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.cat === cat);
+  });
+  renderTable();
+}
+
+function highlight(text, query) {
+  if (!query) return text;
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(re, '<span class="highlight">$1</span>');
+}
+
+function renderTable() {
+  const q = currentSearch.toLowerCase().trim();
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  let shown = 0;
+
+  const filtered = DATA.filter(item => {
+    if (currentCat !== 'all' && item.category !== currentCat) return false;
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      item.code.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      String(item.price).includes(q)
+    );
+  });
+
+  // Sort
+  if (sortKey) {
+    filtered.sort((a, b) => {
+      let va = a[sortKey], vb = b[sortKey];
+      if (sortKey === 'price' || sortKey === 'price2') {
+        va = parseFloat(va) || 0;
+        vb = parseFloat(vb) || 0;
+        return (va - vb) * sortDir;
+      }
+      return String(va).localeCompare(String(vb)) * sortDir;
+    });
+  }
+
+  filtered.forEach(item => {
+    const ci = CAT_INDEX[item.category] % 7;
+    const priceStr = item.price !== '' ? '₹ ' + item.price : '';
+    const price2Str = item.price2 !== '' && item.price2_label !== 'PCS IN PACKET'
+      ? '₹ ' + item.price2 : (item.price2_label === 'PCS IN PACKET' && item.price2 ? item.price2 + ' pcs' : '');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="code-badge">${highlight(item.code, q)}</span></td>
+      <td><div class="item-name">${highlight(item.name, q)}</div></td>
+      <td><span class="cat-badge cat-${ci}">${highlight(item.category, q)}</span></td>
+      <td><div class="price-cell ${!priceStr ? 'na' : ''}">${priceStr || '—'}</div></td>
+      <td><div class="price2-cell">${price2Str || '—'}</div></td>
+      <td><div class="pkg-cell">${item.pkg ? 'PKG: ' + item.pkg : '—'}</div></td>
+    `;
+    tbody.appendChild(tr);
+    shown++;
+  });
+
+  document.getElementById('shownCount').textContent = shown;
+  document.getElementById('emptyState').style.display = shown === 0 ? 'block' : 'none';
+  document.getElementById('totalCount').textContent = DATA.length;
+}
+
+function sortTable(key) {
+  if (sortKey === key) { sortDir *= -1; }
+  else { sortKey = key; sortDir = 1; }
+  document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+  event.currentTarget.classList.add('sorted');
+  renderTable();
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  currentSearch = this.value;
+  renderTable();
+});
+
+// Init
+renderTable();
+</script>
+</body>
+</html>
